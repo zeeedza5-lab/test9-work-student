@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>ระบบนักศึกษาทำงานระหว่างเรียน</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root { --blue:#0000FF; --white:#fff; --black:#000; }
+        html, body {
+            height: 100%;
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--blue);
+            color: var(--white);
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            min-height: 100vh;
+        }
+        .login-section, .work-log-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 20px;
+        }
+        .login-container {
+            background: #fff;
+            color: #000;
+            width: 100%;
+            max-width: 420px;
+            margin: 50px auto 0;
+            padding: 36px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .15);
+            transition: .25s;
+        }
+        .login-container:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, .18);
+        }
+        .login-container h1, .login-container h2 {
+            color: var(--blue);
+            margin: 0 0 8px;
+        }
+        .login-container h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+        .login-container h2 {
+            font-size: 1.05rem;
+            font-weight: 400;
+            margin-bottom: 20px;
+        }
+        .login-container label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        .login-container input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input[type="password"] {
+            -webkit-text-security: disc;
+        }
+        .login-container input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, .25);
+        }
+        .login-container button {
+            background: #8B0000;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 999px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            margin-top: 6px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .login-container button:hover {
+            background: #6B0000;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, .15);
+        }
+        .login-container button:active {
+            transform: none;
+            background: #5B0000;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+        }
+        .message-box {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 12px;
+            font-size: .95rem;
+        }
+        header {
+            text-align: center;
+            margin: 0 0 14px;
+            width: 100%;
+        }
+        h1, h2, #loggedInUserDisplay {
+            color: #fff;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0 6px;
+        }
+        h2 {
+            font-size: 1.05rem;
+            font-weight: 400;
+            margin: 0 0 10px;
+        }
+        #loggedInUserDisplay {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 6px 0 14px;
+            text-align: right;
+            width: 100%;
+            padding-right: 8px;
+            box-sizing: border-box;
+        }
+        h3 {
+            color: var(--blue);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 6px 0 14px;
+            text-align: center;
+        }
+        .card {
+            background: #fff;
+            color: #000;
+            width: 100%;
+            max-width: 980px;
+            margin: 0 auto 18px;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .1);
+            transition: .2s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px rgba(0, 0, 0, .14);
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, .25);
+        }
+        .btn-primary {
+            background: #000080;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 999px;
+            width: 100%;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary:hover {
+            background: #000060;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, .15);
+        }
+        .btn-primary:active {
+            transform: none;
+            background: #000040;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, .08);
+        }
+        th, td {
+            padding: 12px 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        th {
+            background: #007bff;
+            color: #fff;
+            font-weight: 800;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:nth-child(even) {
+            background: #f8fafd;
+        }
+        .status-button {
+            appearance: none;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+        }
+        .status-button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+        .status-working {
+            background: #FFA500;
+        }
+        .status-completed {
+            background: #008000;
+        }
+        .delete-button {
+            background: #A52A2A;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: .95rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .delete-button:hover {
+            background: #8B0000;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        .logout-button {
+            background: #8B0000;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            max-width: 980px;
+            margin: 10px auto 0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .logout-button:hover {
+            background: #6B0000;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, .15);
+        }
+        @media (max-width: 768px) {
+            .card {
+                padding: 16px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            h2 {
+                font-size: .95rem;
+            }
+            h3 {
+                font-size: 1.05rem;
+            }
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+            tr {
+                border: 1px solid #ddd;
+                border-radius: 12px;
+                margin: 0 0 12px;
+                overflow: hidden;
+            }
+            td {
+                border: none;
+                border-bottom: 1px solid #eee;
+                position: relative;
+                padding-left: 50%;
+                text-align: right;
+            }
+            td:last-child {
+                border-bottom: none;
+            }
+            td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 10px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                text-align: left;
+                font-weight: 700;
+                color: #555;
+            }
+            .status-button, .delete-button {
+                width: 100%;
+                text-align: center;
+                margin-top: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <section id="loginSection" class="login-section">
+        <div class="login-container">
+            <h1>ระบบนักศึกษาทำงานระหว่างเรียน</h1>
+            <h2>มหาวิทยาลัยราชภัฏสงขลา สาขาวิศวกรรมโลจิสติกส์</h2>
+
+            <div id="loginMessageBox" class="message-box"></div>
+
+            <form id="loginForm">
+                <label for="username">ชื่อผู้ใช้งาน (ชื่อ นามสกุล):</label>
+                <input type="text" id="username" placeholder="กรอกชื่อและนามสกุลของคุณ" required />
+
+                <label for="studentID">รหัสนักศึกษา:</label>
+                <input type="password" id="studentID" placeholder="กรอกรหัสนักศึกษาของคุณ" required />
+
+                <button type="submit">เข้าสู่ระบบ</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="workLogSection" class="work-log-section" style="display:none;">
+        <header>
+            <h1>ระบบนักศึกษาทำงานระหว่างเรียน</h1>
+            <h2>มหาวิทยาลัยราชภัฏสงขลา สาขาวิศวกรรมโลจิสติกส์</h2>
+        </header>
+
+        <div id="loggedInUserDisplay"></div>
+
+        <div class="card">
+            <h3>บันทึกข้อมูลการทำงาน</h3>
+            <form id="workEntryForm">
+                <div class="form-group">
+                    <label for="workDate">วันเดือนปี</label>
+                    <input type="date" id="workDate" required class="rounded-md"/>
+                </div>
+                <div class="form-group">
+                    <label for="timeIn">เวลาเข้างาน</label>
+                    <input type="time" id="timeIn" required class="rounded-md"/>
+                </div>
+                <div class="form-group">
+                    <label for="timeOut">เวลาออกงาน</label>
+                    <input type="time" id="timeOut" required class="rounded-md"/>
+                </div>
+                <div class="form-group">
+                    <label for="totalHours">ชั่วโมงรวม</label>
+                    <input type="text" id="totalHours" readonly class="rounded-md"/>
+                </div>
+                <div class="form-group">
+                    <label for="workDetails">รายละเอียดงานที่ปฏิบัติ</label>
+                    <textarea id="workDetails" rows="4" placeholder="เช่น ช่วยงานธุรการ, จัดเรียงเอกสาร" required class="rounded-md"></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary rounded-md">บันทึกข้อมูล</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>ประวัติการทำงาน</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="w-10">ลบ</th>
+                            <th>ลำดับ</th>
+                            <th>ชื่อนักศึกษา/รหัส</th>
+                            <th>วันเดือนปี</th>
+                            <th>เวลาเข้างาน</th>
+                            <th>เวลาออกงาน</th>
+                            <th>ชั่วโมงรวม</th>
+                            <th>รายละเอียดงาน</th>
+                            <th>สถานะ</th>
+                            <th>ผู้ควบคุมงาน</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <button id="logoutButton" class="logout-button">ออกจากระบบ</button>
+    </section>
+
+    <script>
+        // แก้ไข URL เป็น URL ของ Google Apps Script ของคุณ
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxLa9d9dOR534bdXQ1bnh0X0iy385pyQ6C4gp4bx-Ypi6eTscLtVBHsdrfC4B0gQOvX/exec';
+
+        const loginSection = document.getElementById('loginSection');
+        const workLogSection = document.getElementById('workLogSection');
+        const loginMessageBox = document.getElementById('loginMessageBox');
+        const loggedInUserDisplay = document.getElementById('loggedInUserDisplay');
+        const logoutButton = document.getElementById('logoutButton');
+
+        const validUsers = [
+            { name: "นัสรีน ชูสง", studentID: "664906032" },
+            { name: "นุรฮีดายะฮ์ จูมะ", studentID: "664906033" },
+            { name: "รอกิ๊บ อิสเฮาะ", studentID: "664906040" },
+            { name: "สมโชค ทองสีดำ", studentID: "664906041" },
+            { name: "อดิศร ยังโยมร", studentID: "664906051" },
+            { name: "อารีน่า ยาโย๊บ", studentID: "664906052" },
+            { name: "นภัสกร สงแก้ว", studentID: "664906058" },
+            { name: "พัชรา แสงแก้ว", studentID: "664906060" },
+            { name: "ณัฐพงษ์ สูงใหญ่", studentID: "594907008" }
+        ];
+        const GLOBAL_VIEWER_STUDENT_ID = "594907008";
+        let currentLoggedInUser = null;
+        let currentLoggedInStudentID = null;
+
+        function calculateTotalHours(timeInStr, timeOutStr) {
+            if (!timeInStr || !timeOutStr) return '0:00';
+            const [inH, inM] = timeInStr.split(':').map(Number);
+            const [outH, outM] = timeOutStr.split(':').map(Number);
+            const inT = new Date(); inT.setHours(inH, inM, 0, 0);
+            const outT = new Date(); outT.setHours(outH, outM, 0, 0);
+            if (outT < inT) outT.setDate(outT.getDate() + 1);
+            const diffMin = Math.floor((outT - inT) / (1000 * 60));
+            const h = Math.floor(diffMin / 60);
+            const m = diffMin % 60;
+            return `${h}:${m.toString().padStart(2, '0')}`;
+        }
+
+        // ฟังก์ชันสำหรับเรนเดอร์ข้อมูลลงในตาราง
+        async function renderWorkEntries() {
+            const isGlobalViewer = currentLoggedInStudentID === GLOBAL_VIEWER_STUDENT_ID;
+            
+            let entriesToDisplay = [];
+            
+            if (isGlobalViewer) {
+                try {
+                    const response = await fetch(WEB_APP_URL, { method: 'GET' });
+                    const data = await response.json();
+                    if (data.result === 'success') {
+                        // Map the data to match expected keys
+                        entriesToDisplay = data.data.map(entry => {
+                            const student = validUsers.find(u => u.studentID == entry.studentID);
+                            return {
+                                studentID: entry['รหัสนักศึกษา'] || '',
+                                workDate: entry['วันเดือนปี'] || '',
+                                timeIn: entry['เวลาเข้างาน'] || '',
+                                timeOut: entry['เวลาออกงาน'] || '',
+                                totalHours: entry['ชั่วโมงรวม'] || '',
+                                workDetails: entry['รายละเอียดงาน'] || '',
+                                status: entry['สถานะ'] || '',
+                                supervisor: entry['ผู้ควบคุมงาน'] || '',
+                                name: student ? student.name : 'ไม่ระบุ'
+                            };
+                        });
+                    } else {
+                        console.error("Error fetching data:", data.message);
+                        alert("ไม่สามารถดึงข้อมูลจาก Google Sheet ได้");
+                    }
+                } catch (error) {
+                    console.error("Network error fetching data:", error);
+                    alert("เกิดข้อผิดพลาดในการเชื่อมต่อเพื่อดึงข้อมูล");
+                }
+            } else {
+                const allEntries = JSON.parse(localStorage.getItem('workEntries')) || [];
+                entriesToDisplay = allEntries.filter(entry => entry.studentID === currentLoggedInStudentID);
+            }
+            
+            const tbody = document.getElementById('workTableBody');
+            tbody.innerHTML = '';
+            
+            entriesToDisplay.sort((a, b) => {
+                const dateA = new Date(b.workDate + 'T' + b.timeIn);
+                const dateB = new Date(a.workDate + 'T' + a.timeIn);
+                return dateA - dateB;
+            });
+
+            entriesToDisplay.forEach((entry, idx) => {
+                const tr = document.createElement('tr');
+                const studentName = (validUsers.find(u => u.studentID === entry.studentID)?.name) || 'ไม่ระบุ';
+                const isCompleted = entry.status === 'ทำงานเสร็จ';
+                const statusClass = isCompleted ? 'status-completed' : 'status-working';
+                const statusText = isCompleted ? 'ทำงานเสร็จ' : 'กำลังทำงาน';
+
+                const statusButton = `<button type="button" class="status-button ${statusClass}" data-student-id="${entry.studentID}" data-work-date="${entry.workDate}" data-time-in="${entry.timeIn}" data-status="${isCompleted ? 'กำลังทำงาน' : 'ทำงานเสร็จ'}" ${isGlobalViewer ? '' : 'disabled'}>${statusText}</button>`;
+                
+                tr.innerHTML = `
+                    <td data-label="ลบ">
+                        ${isGlobalViewer ? `<button type="button" class="delete-button" data-student-id="${entry.studentID}" data-work-date="${entry.workDate}" data-time-in="${entry.timeIn}">ลบ</button>` : ''}
+                    </td>
+                    <td data-label="ลำดับ">${idx + 1}</td>
+                    <td data-label="ชื่อนักศึกษา/รหัส">${studentName}<br>${entry.studentID || ''}</td>
+                    <td data-label="วันเดือนปี">${entry.workDate || ''}</td>
+                    <td data-label="เวลาเข้างาน">${entry.timeIn || ''}</td>
+                    <td data-label="เวลาออกงาน">${entry.timeOut || ''}</td>
+                    <td data-label="ชั่วโมงรวม">${entry.totalHours || ''}</td>
+                    <td data-label="รายละเอียดงาน">${entry.workDetails || ''}</td>
+                    <td data-label="สถานะ">${statusButton}</td>
+                    <td data-label="ผู้ควบคุมงาน">อนุมัติ</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.querySelectorAll('.delete-button').forEach(btn => {
+                btn.addEventListener('click', handleDeleteButtonClick);
+            });
+            document.querySelectorAll('.status-button').forEach(btn => {
+                if (isGlobalViewer) {
+                    btn.addEventListener('click', handleStatusButtonClick);
+                }
+            });
+        }
+
+        // ฟังก์ชันสำหรับลบข้อมูลจาก Local Storage และ Google Sheets
+        function handleDeleteButtonClick(event) {
+            const studentID = event.target.dataset.studentId;
+            const workDate = event.target.dataset.workDate;
+            const timeIn = event.target.dataset.timeIn;
+            
+            if (confirm('คุณต้องการลบรายการนี้ใช่หรือไม่?')) {
+                let allEntries = JSON.parse(localStorage.getItem('workEntries')) || [];
+                allEntries = allEntries.filter(entry => 
+                    !(entry.studentID === studentID && entry.workDate === workDate && entry.timeIn === timeIn)
+                );
+                localStorage.setItem('workEntries', JSON.stringify(allEntries));
+                renderWorkEntries();
+
+                // Call Apps Script to delete from Google Sheets
+                fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: new URLSearchParams({ action: 'delete', studentID, workDate, timeIn })
+                }).then(response => response.json())
+                  .then(result => {
+                      if (result.result === 'success') {
+                          alert('ลบข้อมูลใน Google Sheets สำเร็จ');
+                      } else {
+                          console.error('Delete error from Sheets:', result.message);
+                          alert('เกิดข้อผิดพลาดในการลบข้อมูลใน Google Sheets');
+                      }
+                  })
+                  .catch(err => {
+                      console.error('Network error during delete:', err);
+                      alert('เกิดข้อผิดพลาดในการเชื่อมต่อเพื่อลบข้อมูล');
+                  });
+            }
+        }
+
+        // ฟังก์ชันสำหรับเปลี่ยนสถานะจากหน้าเว็บ
+        async function handleStatusButtonClick(event) {
+            const studentID = event.target.dataset.studentId;
+            const workDate = event.target.dataset.workDate;
+            const timeIn = event.target.dataset.timeIn;
+            const newStatus = event.target.dataset.status;
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: new URLSearchParams({ 
+                        action: 'changeStatus',
+                        studentID,
+                        workDate,
+                        timeIn,
+                        newStatus
+                    })
+                });
+                const result = await response.json();
+
+                if (result.result === 'success') {
+                    alert(`เปลี่ยนสถานะเป็น "${newStatus}" เรียบร้อยแล้ว`);
+                    // Reload data from the server to ensure consistency
+                    renderWorkEntries();
+                } else {
+                    alert('เกิดข้อผิดพลาดในการเปลี่ยนสถานะ');
+                }
+            } catch (err) {
+                console.error('Network error:', err);
+                alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+            }
+        }
+
+        // ฟอร์มบันทึกรายการ
+        document.getElementById('workEntryForm').addEventListener('submit', async function(e){
+            e.preventDefault();
+            
+            const form = this;
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+
+            const workDate = document.getElementById('workDate').value;
+            const timeIn = document.getElementById('timeIn').value;
+            const timeOut = document.getElementById('timeOut').value;
+            const totalHours = document.getElementById('totalHours').value;
+            const workDetails = document.getElementById('workDetails').value;
+            const loggedInStudentID = localStorage.getItem('loggedInStudentID');
+            
+            const newEntry = {
+                studentID: loggedInStudentID,
+                workDate, timeIn, timeOut,
+                totalHours, workDetails,
+                status: 'กำลังทำงาน', // Default status for new entries
+                supervisor: 'อนุมัติ'
+            };
+            
+            let allEntries = JSON.parse(localStorage.getItem('workEntries')) || [];
+            allEntries.unshift(newEntry);
+            localStorage.setItem('workEntries', JSON.stringify(allEntries));
+            renderWorkEntries();
+
+            const formData = new FormData();
+            for (const key in newEntry) {
+                formData.append(key, newEntry[key]);
+            }
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                
+                if (result.result === 'success'){
+                    alert('บันทึกข้อมูลเรียบร้อยแล้ว!');
+                    form.reset();
+                    document.getElementById('totalHours').value = '';
+                } else {
+                    console.error('Add error:', result.message);
+                    alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล: ' + result.message);
+                }
+            } catch (err) {
+                console.error('Network error:', err);
+                alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        // ฟอร์มคำนวณชั่วโมงอัตโนมัติ
+        document.getElementById('workEntryForm').addEventListener('input', function(){
+            const tin = document.getElementById('timeIn').value;
+            const tout = document.getElementById('timeOut').value;
+            document.getElementById('totalHours').value = calculateTotalHours(tin, tout);
+        });
+
+        // ล็อกอิน/ล็อกเอาต์
+        document.getElementById('loginForm').addEventListener('submit', function(e){
+            e.preventDefault();
+            const name = document.getElementById('username').value.trim();
+            const sid  = document.getElementById('studentID').value.trim();
+
+            const match = validUsers.find(u => u.name === name && u.studentID === sid);
+            if (!match){
+                loginMessageBox.textContent = 'ชื่อผู้ใช้งานหรือรหัสนักศึกษาไม่ถูกต้อง โปรดลองอีกครั้ง';
+                loginMessageBox.style.display = 'block';
+                return;
+            }
+
+            localStorage.setItem('loggedInUser', match.name);
+            localStorage.setItem('loggedInStudentID', match.studentID);
+
+            currentLoggedInUser = match.name;
+            currentLoggedInStudentID = match.studentID;
+
+            loggedInUserDisplay.textContent = `ผู้ใช้งาน: ${currentLoggedInUser} (${currentLoggedInStudentID})`;
+            loginSection.style.display = 'none';
+            workLogSection.style.display = 'flex';
+            loginMessageBox.style.display = 'none';
+
+            renderWorkEntries();
+        });
+
+        function logout(){
+            localStorage.removeItem('loggedInUser');
+            localStorage.removeItem('loggedInStudentID');
+            currentLoggedInUser = null;
+            currentLoggedInStudentID = null;
+            loggedInUserDisplay.textContent = '';
+            loginSection.style.display = 'flex';
+            workLogSection.style.display = 'none';
+            document.getElementById('loginForm').reset();
+            loginMessageBox.style.display = 'none';
+            document.getElementById('workTableBody').innerHTML = '';
+        }
+        logoutButton.addEventListener('click', logout);
+
+        (function init(){
+            const u = localStorage.getItem('loggedInUser');
+            const s = localStorage.getItem('loggedInStudentID');
+            if (u && s){
+                currentLoggedInUser = u;
+                currentLoggedInStudentID = s;
+                loggedInUserDisplay.textContent = `ผู้ใช้งาน: ${u} (${s})`;
+                loginSection.style.display = 'none';
+                workLogSection.style.display = 'flex';
+                renderWorkEntries();
+            }else{
+                loginSection.style.display = 'flex';
+                workLogSection.style.display = 'none';
+            }
+        })();
+    </script>
+</body>
+</html>
